@@ -1,0 +1,456 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{max-width:900px;margin:0 auto;padding:1.5rem;font-family:var(--font-sans,sans-serif)}
+.header{background:linear-gradient(135deg,#1D9E75 0%,#085041 100%);border-radius:16px;padding:1.5rem 2rem;margin-bottom:1.5rem;color:white;display:flex;align-items:center;gap:1rem}
+.header-icon{font-size:2.5rem}
+.header h1{font-size:22px;font-weight:500;color:white;margin-bottom:4px}
+.header p{font-size:13px;opacity:.85}
+.step-bar{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.step-pill{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1.5px solid transparent}
+.step-pill.active{background:#1D9E75;color:white;border-color:#1D9E75}
+.step-pill.done{background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5}
+.step-pill.inactive{background:var(--color-background-secondary);color:var(--color-text-secondary);border-color:var(--color-border-tertiary)}
+.step-num{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600}
+.step-pill.active .step-num{background:rgba(255,255,255,.3);color:white}
+.step-pill.done .step-num{background:#5DCAA5;color:white}
+.step-pill.inactive .step-num{background:var(--color-border-tertiary);color:var(--color-text-secondary)}
+.section{display:none}.section.visible{display:block}
+.card{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.grade-btns,.topic-grid{display:flex;flex-wrap:wrap;gap:8px}
+.grade-btn,.topic-btn{padding:8px 18px;border-radius:10px;border:1.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:14px;cursor:pointer;transition:all .15s}
+.grade-btn:hover,.topic-btn:hover{border-color:#1D9E75;color:#1D9E75}
+.grade-btn.sel,.topic-btn.sel{background:#1D9E75;color:white;border-color:#1D9E75}
+.topic-btn{padding:8px 14px;font-size:13px}
+.gems-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gem-btn{padding:12px 8px;border-radius:12px;border:1.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.gem-btn .icon{font-size:22px}
+.gem-btn:hover{border-color:#7F77DD;color:#534AB7;background:#EEEDFE}
+.gem-btn.sel{background:#7F77DD;color:white;border-color:#7F77DD}
+.talk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.talk-btn{padding:12px 8px;border-radius:12px;border:1.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.talk-btn .icon{font-size:22px}
+.talk-btn:hover{border-color:#D85A30;color:#993C1D;background:#FAECE7}
+.talk-btn.sel{background:#D85A30;color:white;border-color:#D85A30}
+.nav-row{display:flex;justify-content:space-between;margin-top:1.5rem;gap:12px}
+.btn-back{padding:10px 24px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .15s}
+.btn-next{padding:10px 24px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid #1D9E75;background:#1D9E75;color:white;margin-left:auto;transition:all .15s}
+.btn-next:hover{background:#0F6E56}
+.btn-generate{padding:12px 32px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;border:none;background:linear-gradient(135deg,#1D9E75,#534AB7);color:white;margin-left:auto;transition:opacity .15s}
+.lesson-out{display:none}.lesson-out.visible{display:block}
+.lo-header{background:linear-gradient(135deg,#534AB7 0%,#1D9E75 100%);border-radius:14px;padding:1.5rem;color:white;margin-bottom:1rem}
+.lo-header h2{font-size:20px;font-weight:500;color:white;margin-bottom:4px}
+.lo-header p{font-size:13px;opacity:.85}
+.phase-card{border-radius:14px;border:.5px solid var(--color-border-tertiary);margin-bottom:12px;overflow:hidden}
+.phase-head{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:14px;font-weight:500;color:white}
+.phase-body{background:var(--color-background-primary);padding:14px 16px;font-size:13px;color:var(--color-text-primary);line-height:1.7}
+.phase-body ul{padding-left:1.2rem;margin-top:6px}
+.phase-body li{margin-bottom:4px}
+.atag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500;margin:2px 3px 2px 0}
+.action-row{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap;align-items:center}
+.ppt-btn{padding:12px 28px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:linear-gradient(135deg,#D85A30,#534AB7);color:white;transition:opacity .15s;display:flex;align-items:center;gap:8px}
+.ppt-btn:hover{opacity:.9}
+.reset-btn{padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary)}
+
+/* ── Differentiation Journey ── */
+.diff-section{margin-top:8px}
+.diff-banner{background:linear-gradient(135deg,#639922 0%,#3a6b0e 100%);border-radius:14px;padding:14px 18px;color:white;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.diff-banner-icon{font-size:26px}
+.diff-banner h3{font-size:15px;font-weight:600;color:white;margin-bottom:2px}
+.diff-banner p{font-size:12px;opacity:.85}
+.diff-selector{display:flex;gap:0;margin-bottom:16px;border-radius:14px;overflow:hidden;border:2px solid var(--color-border-secondary)}
+.diff-tab{flex:1;padding:14px 8px;border:none;background:var(--color-background-secondary);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .2s;border-right:1px solid var(--color-border-secondary)}
+.diff-tab:last-child{border-right:none}
+.diff-tab .shape-icon{font-size:28px;transition:transform .2s}
+.diff-tab .shape-label{font-size:11px;font-weight:600;letter-spacing:.5px}
+.diff-tab .shape-sub{font-size:10px;opacity:.7}
+.diff-tab:hover .shape-icon{transform:scale(1.15)}
+.diff-tab.active-tri{background:linear-gradient(135deg,#3B82F6,#1D4ED8);color:white}
+.diff-tab.active-tri .shape-sub{opacity:.85}
+.diff-tab.active-sq{background:linear-gradient(135deg,#8B5CF6,#5B21B6);color:white}
+.diff-tab.active-sq .shape-sub{opacity:.85}
+.diff-tab.active-pen{background:linear-gradient(135deg,#F59E0B,#B45309);color:white}
+.diff-tab.active-pen .shape-sub{opacity:.85}
+.diff-content{display:none}.diff-content.visible{display:block}
+.diff-task-card{border-radius:14px;overflow:hidden;margin-bottom:10px;border:2px solid}
+.diff-task-card.tri{border-color:#3B82F6}
+.diff-task-card.sq{border-color:#8B5CF6}
+.diff-task-card.pen{border-color:#F59E0B}
+.diff-task-head{padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:white}
+.diff-task-head.tri{background:linear-gradient(135deg,#3B82F6,#1D4ED8)}
+.diff-task-head.sq{background:linear-gradient(135deg,#8B5CF6,#5B21B6)}
+.diff-task-head.pen{background:linear-gradient(135deg,#F59E0B,#B45309)}
+.diff-task-body{background:var(--color-background-primary);padding:14px 16px;font-size:13px;color:var(--color-text-primary);line-height:1.7}
+.diff-task-body ul{padding-left:1.2rem;margin-top:6px}
+.diff-task-body li{margin-bottom:5px}
+.diff-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin:2px 3px 6px 0}
+.badge-tri{background:#DBEAFE;color:#1D4ED8}
+.badge-sq{background:#EDE9FE;color:#5B21B6}
+.badge-pen{background:#FEF3C7;color:#B45309}
+
+/* GEMS TLAG Extension */
+.gems-ext-card{border-radius:14px;overflow:hidden;margin-top:12px;border:2.5px solid #E11D48;box-shadow:0 0 0 4px rgba(225,29,72,.08)}
+.gems-ext-head{background:linear-gradient(135deg,#E11D48,#9F1239);padding:12px 16px;display:flex;align-items:center;gap:10px;color:white;font-size:14px;font-weight:600}
+.gems-ext-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(255,255,255,.2);color:white;margin-left:auto}
+.gems-ext-body{background:var(--color-background-primary);padding:14px 16px;font-size:13px;color:var(--color-text-primary);line-height:1.7}
+.gems-ext-body ul{padding-left:1.2rem;margin-top:6px}
+.gems-ext-body li{margin-bottom:5px}
+.ext-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:#FFF1F2;color:#E11D48;margin:2px 3px 6px 0}
+
+.shape-svg{display:inline-block;width:22px;height:22px;vertical-align:middle}
+</style>
+
+<div class="app">
+<div class="header">
+  <div class="header-icon">🕌</div>
+  <div>
+    <h1>KG Islamic Studies Lesson Planner</h1>
+    <p>GEMS Essentials framework · Generates lesson plan + PowerPoint</p>
+  </div>
+</div>
+
+<div class="step-bar" id="stepBar">
+  <div class="step-pill active" id="sp1"><div class="step-num">1</div> Grade & Topic</div>
+  <div class="step-pill inactive" id="sp2"><div class="step-num">2</div> GEMS Essentials</div>
+  <div class="step-pill inactive" id="sp3"><div class="step-num">3</div> GEMS Talk</div>
+  <div class="step-pill inactive" id="sp4"><div class="step-num">4</div> Generate</div>
+</div>
+
+<div class="section visible" id="sec1">
+  <div class="card">
+    <div class="card-title"><span>🎓</span> Select grade</div>
+    <div class="grade-btns">
+      <button class="grade-btn" onclick="selectGrade('KG1')">KG1</button>
+      <button class="grade-btn" onclick="selectGrade('KG2')">KG2</button>
+    </div>
+  </div>
+  <div class="card" id="topicCard" style="display:none">
+    <div class="card-title"><span>📖</span> Choose a lesson topic</div>
+    <div class="topic-grid" id="topicGrid"></div>
+  </div>
+  <div class="nav-row"><button class="btn-next" onclick="goStep(2)">Next →</button></div>
+</div>
+
+<div class="section" id="sec2">
+  <div class="card">
+    <div class="card-title"><span>✨</span> GEMS Essentials — toggle phases</div>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Core sequence pre-selected. Toggle to customise.</p>
+    <div class="gems-grid" id="gemsGrid"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goStep(1)">← Back</button>
+    <button class="btn-next" onclick="goStep(3)">Next →</button>
+  </div>
+</div>
+
+<div class="section" id="sec3">
+  <div class="card">
+    <div class="card-title"><span>💬</span> GEMS Talk strategies</div>
+    <div class="talk-grid" id="talkGrid"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goStep(2)">← Back</button>
+    <button class="btn-next" onclick="goStep(4)">Next →</button>
+  </div>
+</div>
+
+<div class="section" id="sec4">
+  <div class="card">
+    <div class="card-title"><span>⚙️</span> KG activity extras</div>
+    <div class="gems-grid" id="extrasGrid"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goStep(3)">← Back</button>
+    <button class="btn-generate" onclick="generateLesson()">Generate Lesson Plan ✦</button>
+  </div>
+</div>
+
+<div class="lesson-out" id="lessonOut">
+  <div class="lo-header">
+    <h2 id="loTitle">Lesson Plan</h2>
+    <p id="loMeta"></p>
+  </div>
+  <div id="loPhases"></div>
+  <div class="action-row">
+    <button class="reset-btn" onclick="resetAll()">← New lesson</button>
+    <button class="ppt-btn" id="pptBtn" onclick="requestPPT()">📊 Generate & Download PowerPoint</button>
+  </div>
+</div>
+</div>
+
+<script>
+const KG1_TOPICS=[
+  {title:"Surah Al-Fatiha",domain:"Divine Revelation",lo:"recite and listen respectfully to Surah Al-Fatiha",activities:["Colour a listening child picture","Echo recitation game","Raise agree/disagree cards"]},
+  {title:"Surah Al-Ikhlas",domain:"Divine Revelation",lo:"recite and memorise Surah Al-Ikhlas and explain Allah is One",activities:["Colour mosque picture","True/False listening game","Simple nasheed"]},
+  {title:"Surah Al-Masad",domain:"Divine Revelation",lo:"recite Surah Al-Masad and distinguish good from bad actions",activities:["Colour the Quran picture","Picture judgement cards","Story retell"]},
+  {title:"Surah Al-Falaq",domain:"Divine Revelation",lo:"recite Surah Al-Falaq and identify things Allah protects us from",activities:["Colour nature picture","Agree/Disagree cards","Dua practice"]},
+  {title:"Surah An-Nas",domain:"Divine Revelation",lo:"recite Surah An-Nas and explain seeking protection in Allah",activities:["Colour a heart","True/False responses","Simple sentence reading"]},
+  {title:"Hadith: Smiling is Charity",domain:"Divine Revelation",lo:"explain the meaning and practise smiling at others",activities:["Colour smiling faces","Match pictures to emotions","Role-play scenario"]},
+  {title:"Greetings in Islam",domain:"Divine Revelation",lo:"use the Islamic greeting As-Salamu Alaykum correctly",activities:["Greeting Walk game","Colour greeting cards","Partner greeting practice"]},
+  {title:"Allah the Creator",domain:"Islamic Belief",lo:"identify Allah's creations and express gratitude",activities:["Nature Walk","Colour creations picture","Oral gratitude sharing"]},
+  {title:"Thanking Allah for Animals",domain:"Islamic Belief",lo:"identify animals as blessings and explain their benefits",activities:["Animal matching game","Colour animal pictures","Act out animal movements"]},
+  {title:"My Family",domain:"Islamic Values",lo:"identify family members and show gratitude to them",activities:["Colour family picture","Family member matching","Thank you card craft"]},
+  {title:"Ablution (Wudu)",domain:"Acts of Worship",lo:"identify and demonstrate the steps of Wudu",activities:["Sequence cards","Wudu song","Practical demonstration"]},
+  {title:"The Prophet as My Role Model",domain:"Seerah",lo:"use polite expressions and give examples of the Prophet's kindness",activities:["Colour good actions","Nasheeds","Role-play politeness"]}
+];
+const KG2_TOPICS=[
+  {title:"Surah Al-Fil & Al-Qadr",domain:"Divine Revelation",lo:"recite Surah Al-Fil and Al-Qadr and explain the story of the Elephant",activities:["Story Map with finger puppets","Night Sky glitter collage","Oral retelling"]},
+  {title:"Surah Al-Kawthar & Al-Maun",domain:"Divine Revelation",lo:"recite both surahs and suggest acts of kindness toward those in need",activities:["River of Blessings drawing","Helping Hands brainstorm","Individual recitation"]},
+  {title:"Hadith: Eating Manners",domain:"Divine Revelation",lo:"recite the Bismillah hadith and demonstrate Islamic table manners",activities:["Sunnah Snack time","Sorting Sunnah vs unkind eating pictures","Practical demonstration"]},
+  {title:"Five Pillars of Islam",domain:"Divine Revelation",lo:"identify the five pillars and their importance",activities:["LEGO block building 5 pillars","Pillar matching cards","Listening response cards"]},
+  {title:"A Good Word is Charity",domain:"Divine Revelation",lo:"explain that kind words are charity and give examples",activities:["Kindness Jar with pebbles","Role-play JazakAllah Khair","Oral questioning"]},
+  {title:"Allah the Creator: Rain & Animals",domain:"Islamic Belief",lo:"identify rain and animals as blessings and express gratitude",activities:["Dua for rain","Nature Walk","Animal blessing sorting"]},
+  {title:"Allahs Power: Plants & Animals",domain:"Islamic Belief",lo:"classify how animals move and describe how Allah provides food for plants",activities:["Movement Mimic game","Seed Sorting activity","Classification check"]},
+  {title:"Allahs Blessings: My Body",domain:"Islamic Belief",lo:"identify body parts and senses as gifts from Allah",activities:["Thanking Allah dua action","Mirror activity with Alhamdulillah","Sense matching"]},
+  {title:"My Friends & Honesty",domain:"Islamic Values",lo:"identify the importance of honesty and demonstrate kindness",activities:["The Honest Boy story","Friendship Circle","Scenario-based questions"]},
+  {title:"Ablution & Cleanliness",domain:"Acts of Worship",lo:"identify the steps of Wudu and maintain a clean prayer space",activities:["Wudu Sequence cards","Cleanliness Challenge","Sequencing check"]},
+  {title:"The Birth of the Prophet",domain:"Seerah",lo:"identify major events of Year of Elephant and show love through Nasheeds",activities:["Nasheed Tala al-Badru Alayna","Birthday Card craft","Oral questioning"]},
+  {title:"Mercy and Gratitude",domain:"Identity",lo:"show mercy to animals and plants and show gratitude for blessings",activities:["Role-play giving water to animals","Gratitude action matching","Behaviour judgement"]}
+];
+const GEMS_PHASES=[
+  {id:"donow",icon:"🔔",label:"Do Now"},
+  {id:"lo",icon:"🎯",label:"Learning Outcome"},
+  {id:"toknow",icon:"🧠",label:"To Know"},
+  {id:"ido",icon:"👆",label:"I Do"},
+  {id:"wedo",icon:"🤝",label:"We Do"},
+  {id:"youdo",icon:"⭐",label:"You Do"},
+  {id:"affirmcheck",icon:"✅",label:"Affirmative Checking"},
+  {id:"coldcall",icon:"📞",label:"Cold Call"},
+  {id:"stretchit",icon:"🚀",label:"Stretch It"},
+  {id:"exit",icon:"🎫",label:"Exit Ticket"}
+];
+const TALK_STRATEGIES=[
+  {id:"tt",icon:"💬",label:"Turn & Talk"},
+  {id:"sc",icon:"📋",label:"Show Call"},
+  {id:"sm",icon:"🙌",label:"Show Me"},
+  {id:"ew",icon:"✏️",label:"Everybody Writes"},
+  {id:"cc",icon:"☎️",label:"Cold Call"},
+  {id:"rir",icon:"✔️",label:"Right is Right"},
+  {id:"si",icon:"🔥",label:"Stretch It"},
+  {id:"hd",icon:"🗣️",label:"Habits of Discussion"}
+];
+const KG_EXTRAS=[
+  {id:"coloring",icon:"🖍️",label:"Colouring Activity"},
+  {id:"song",icon:"🎵",label:"Simple Song"},
+  {id:"craft",icon:"✂️",label:"Art & Craft"},
+  {id:"drag",icon:"🖱️",label:"Drag & Drop Game"},
+  {id:"choose",icon:"☑️",label:"Choose Activity"},
+  {id:"story",icon:"📖",label:"Story Time"}
+];
+const PHASE_COLORS={donow:"1D9E75",lo:"534AB7",toknow:"185FA5",ido:"D85A30",wedo:"BA7517",youdo:"639922",affirmcheck:"993556",coldcall:"3C3489",stretchit:"0F6E56",exit:"7F77DD"};
+
+let state={grade:null,topic:null,gems:new Set(["donow","lo","toknow","ido","wedo","youdo","affirmcheck","exit"]),talk:new Set(["tt","cc"]),extras:new Set(["coloring","song","craft"])};
+let lessonData=null;
+
+function selectGrade(g){
+  state.grade=g;state.topic=null;
+  document.querySelectorAll('.grade-btn').forEach(b=>b.classList.toggle('sel',b.textContent===g));
+  const topics=g==='KG1'?KG1_TOPICS:KG2_TOPICS;
+  document.getElementById('topicGrid').innerHTML=topics.map((t,i)=>`<button class="topic-btn" onclick="selectTopic(${i})">${t.title}</button>`).join('');
+  document.getElementById('topicCard').style.display='block';
+}
+function selectTopic(i){
+  const topics=state.grade==='KG1'?KG1_TOPICS:KG2_TOPICS;
+  state.topic=topics[i];
+  document.querySelectorAll('.topic-btn').forEach((b,j)=>b.classList.toggle('sel',j===i));
+}
+function toggleSet(key,id,btn){state[key].has(id)?state[key].delete(id):state[key].add(id);btn.classList.toggle('sel');}
+function goStep(n){
+  if(n===2&&(!state.grade||!state.topic)){alert('Please select a grade and topic first!');return;}
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('sec'+i).classList.toggle('visible',i===n);
+    const sp=document.getElementById('sp'+i);
+    sp.className='step-pill '+(i<n?'done':i===n?'active':'inactive');
+  });
+  if(n===2){document.getElementById('gemsGrid').innerHTML=GEMS_PHASES.map(p=>`<button class="gem-btn ${state.gems.has(p.id)?'sel':''}" onclick="toggleSet('gems','${p.id}',this)"><span class="icon">${p.icon}</span>${p.label}</button>`).join('');}
+  if(n===3){document.getElementById('talkGrid').innerHTML=TALK_STRATEGIES.map(t=>`<button class="talk-btn ${state.talk.has(t.id)?'sel':''}" onclick="toggleSet('talk','${t.id}',this)"><span class="icon">${t.icon}</span>${t.label}</button>`).join('');}
+  if(n===4){document.getElementById('extrasGrid').innerHTML=KG_EXTRAS.map(e=>`<button class="gem-btn ${state.extras.has(e.id)?'sel':''}" onclick="toggleSet('extras','${e.id}',this)"><span class="icon">${e.icon}</span>${e.label}</button>`).join('');}
+  document.getElementById('lessonOut').classList.remove('visible');
+}
+
+function generateLesson(){
+  if(!state.topic){alert('Please select a topic!');return;}
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  const t=state.topic;
+  document.getElementById('loTitle').textContent=t.title;
+  document.getElementById('loMeta').textContent=`${state.grade} · ${t.domain} · GEMS Essentials Framework`;
+  const talkLabels=Array.from(state.talk).map(id=>TALK_STRATEGIES.find(x=>x.id===id)?.label).filter(Boolean);
+  const extraLabels=Array.from(state.extras).map(id=>KG_EXTRAS.find(x=>x.id===id)?.label).filter(Boolean);
+  const phaseDefs={
+    donow:{icon:'🔔',label:'Do Now (Retrieval Practice)',content:`<strong>Duration:</strong> 3–5 minutes — displayed before children enter.<br><ul><li>Show a colourful picture related to the previous lesson</li><li>Ask: "What do you remember about our last lesson?"</li><li>Children respond with thumbs up/down or picture cards</li></ul><span class="atag" style="background:#E1F5EE;color:#0F6E56">No teacher prompting</span><span class="atag" style="background:#E1F5EE;color:#0F6E56">From memory</span>`},
+    lo:{icon:'🎯',label:'Learning Outcome',content:`<strong>By the end of this lesson, children will be able to:</strong><br><em>${t.lo}.</em><br><br>Display visually with a picture symbol. Read together using call-and-response.`},
+    toknow:{icon:'🧠',label:'To Know (Knowledge Components)',content:`Key knowledge to achieve the outcome:<br><ul><li>Topic vocabulary: Islamic/Arabic words for <em>${t.title}</em></li><li>Core concept connected to the lesson theme</li><li>Link to prior knowledge</li></ul>Display with visual word cards and symbols on the board.`},
+    ido:{icon:'👆',label:'I Do (Teacher Models)',content:`Teacher demonstrates clearly, thinking aloud:<br><ul><li>Model using pictures, gestures, and voice</li><li>Use dual coding: visual + verbal together</li><li>Narrate each step clearly for KG level</li></ul><span class="atag" style="background:#FAECE7;color:#993C1D">Direct instruction</span><span class="atag" style="background:#FAECE7;color:#993C1D">No student work yet</span>`},
+    wedo:{icon:'🤝',label:'We Do (Guided Practice)',content:`Work together with children:<br><ul>${t.activities.map(a=>`<li>${a}</li>`).join('')}</ul>${talkLabels.length?`<strong>GEMS Talk used:</strong> ${talkLabels.map(l=>`<span class="atag" style="background:#EEEDFE;color:#534AB7">${l}</span>`).join('')}`:''}`},
+    youdo:{icon:'⭐',label:'You Do (Independent Practice)',content:`
+      <div class="diff-section">
+        <div class="diff-banner">
+          <div class="diff-banner-icon">🌟</div>
+          <div>
+            <h3>Differentiation Learning Journey</h3>
+            <p>Students choose their level — Triangle (foundation), Square (developing), Pentagon (extending)</p>
+          </div>
+        </div>
+        <div class="diff-selector">
+          <button class="diff-tab" id="tab-tri" onclick="showDiff('tri')">
+            <span class="shape-icon">🔺</span>
+            <span class="shape-label">TRIANGLE</span>
+            <span class="shape-sub">Foundation</span>
+          </button>
+          <button class="diff-tab" id="tab-sq" onclick="showDiff('sq')">
+            <span class="shape-icon">🟪</span>
+            <span class="shape-label">SQUARE</span>
+            <span class="shape-sub">Developing</span>
+          </button>
+          <button class="diff-tab" id="tab-pen" onclick="showDiff('pen')">
+            <span class="shape-icon">⭐</span>
+            <span class="shape-label">PENTAGON</span>
+            <span class="shape-sub">Extending</span>
+          </button>
+        </div>
+
+        <!-- Triangle -->
+        <div class="diff-content" id="diff-tri">
+          <div class="diff-task-card tri">
+            <div class="diff-task-head tri">🔺 Triangle — Foundation Task</div>
+            <div class="diff-task-body">
+              <span class="diff-badge badge-tri">🎯 Core Learning</span>
+              <span class="diff-badge badge-tri">✂️ Hands-on Activity</span>
+              <ul id="tri-tasks"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Square -->
+        <div class="diff-content" id="diff-sq">
+          <div class="diff-task-card sq">
+            <div class="diff-task-head sq">🟪 Square — Developing Task</div>
+            <div class="diff-task-body">
+              <span class="diff-badge badge-sq">💡 Apply & Connect</span>
+              <span class="diff-badge badge-sq">🔗 Making Links</span>
+              <ul id="sq-tasks"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pentagon -->
+        <div class="diff-content" id="diff-pen">
+          <div class="diff-task-card pen">
+            <div class="diff-task-head pen">⭐ Pentagon — Extending Task</div>
+            <div class="diff-task-body">
+              <span class="diff-badge badge-pen">🚀 Deeper Thinking</span>
+              <span class="diff-badge badge-pen">🌍 Real World Apply</span>
+              <ul id="pen-tasks"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- GEMS TLAG Extension -->
+        <div class="gems-ext-card">
+          <div class="gems-ext-head">
+            ⏳ GEMS TLAG Extension Task
+            <span class="gems-ext-badge">Critical Thinking</span>
+          </div>
+          <div class="gems-ext-body">
+            <span class="ext-badge">⏳ Extended Time</span>
+            <span class="ext-badge">🧠 Higher Order</span>
+            <ul id="ext-tasks"></ul>
+          </div>
+        </div>
+      </div>
+    `},
+    affirmcheck:{icon:'✅',label:'Affirmative Checking',content:`Teacher circulates while children work:<br><ul><li>Check each child's response before moving on</li><li>Use symbols (tick, smiley) — not grades</li><li>Give quick, actionable verbal feedback</li></ul>`},
+    coldcall:{icon:'📞',label:'Cold Call',content:`Call on any child without hand-raising:<br><ul><li>Pause → Ask → Pause → Name the child</li><li>Allow 3+ seconds thinking time</li><li>Celebrate all attempts warmly</li></ul>`},
+    stretchit:{icon:'🚀',label:'Stretch It (Extend Thinking)',content:`After a correct answer, push further:<br><ul><li>"Can you tell me more about that?"</li><li>"What would happen if...?"</li><li>"How does this connect to Allah's teachings?"</li></ul>`},
+    exit:{icon:'🎫',label:'Exit Ticket',content:`Quick 2-minute check at end of lesson:<br><ul><li>Show 2 pictures — children point to the correct one</li><li>Ask one oral question as children line up</li><li>Children draw one thing they learned today</li></ul><span class="atag" style="background:#EEEDFE;color:#534AB7">Links to next Do Now</span>`}
+  };
+  const ordered=["donow","lo","toknow","ido","wedo","youdo","affirmcheck","coldcall","stretchit","exit"];
+  document.getElementById('loPhases').innerHTML=ordered.filter(id=>state.gems.has(id)).map(id=>{
+    const def=phaseDefs[id];const col=PHASE_COLORS[id]||'1D9E75';
+    return `<div class="phase-card"><div class="phase-head" style="background:#${col}"><span style="font-size:18px">${def.icon}</span><span>${def.label}</span></div><div class="phase-body">${def.content}</div></div>`;
+  }).join('');
+
+  lessonData={
+    grade:state.grade,topic:t,
+    gems:Array.from(state.gems),
+    talk:Array.from(state.talk).map(id=>TALK_STRATEGIES.find(x=>x.id===id)?.label).filter(Boolean),
+    extras:Array.from(state.extras).map(id=>KG_EXTRAS.find(x=>x.id===id)?.label).filter(Boolean)
+  };
+  document.getElementById('lessonOut').classList.add('visible');
+  document.getElementById('lessonOut').scrollIntoView({behavior:'smooth',block:'start'});
+  populateDiffTasks(t, state.grade);
+}
+
+function showDiff(level){
+  ['tri','sq','pen'].forEach(l=>{
+    document.getElementById('diff-'+l).classList.toggle('visible',l===level);
+    const tab=document.getElementById('tab-'+l);
+    tab.className='diff-tab'+(l===level?' active-'+l:'');
+  });
+}
+
+function populateDiffTasks(topic, grade){
+  const t = topic;
+
+  const diffMap = {
+    // Triangle: simple, concrete, recognition-based tasks
+    tri: [
+      `Point to the correct picture card that shows <em>${t.title}</em>`,
+      `Circle the right answer from 2 choices on the worksheet`,
+      `${t.activities[0]} — with teacher picture-card support`,
+      `Colour the activity picture and say one word about what you coloured`
+    ],
+    // Square: applying, matching, short explanation
+    sq: [
+      `Match the pictures to the correct labels for <em>${t.title}</em>`,
+      `${t.activities[1] || t.activities[0]} — complete independently`,
+      `Draw and label two things you learned about <em>${t.title}</em>`,
+      `Tell your partner one important fact using a full sentence`
+    ],
+    // Pentagon: creating, explaining, connecting to values
+    pen: [
+      `${t.activities[2] || t.activities[1] || t.activities[0]} — add your own creative idea`,
+      `Draw a mini-story showing how <em>${t.title}</em> connects to daily life`,
+      `Write or dictate: "I can show this in my life by…"`,
+      `Create your own question about <em>${t.title}</em> to ask a friend`
+    ],
+    // TLAG Extension: critical thinking, open-ended, higher order
+    ext: [
+      `<strong>Think Deeper:</strong> "Why is <em>${t.title}</em> important for all Muslims, not just children?"`,
+      `<strong>Connect & Create:</strong> Design a poster or mini-book teaching <em>${t.title}</em> to a younger child`,
+      `<strong>Real Life Link:</strong> "How would you explain this to someone who has never heard about it before?"`,
+      `<strong>Challenge Question:</strong> "What would happen if people didn't follow this teaching? How would the world be different?"`
+    ]
+  };
+
+  const setList = (id, items) => {
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = items.map(i=>`<li>${i}</li>`).join('');
+  };
+
+  setList('tri-tasks', diffMap.tri);
+  setList('sq-tasks', diffMap.sq);
+  setList('pen-tasks', diffMap.pen);
+  setList('ext-tasks', diffMap.ext);
+
+  // Show triangle by default
+  setTimeout(()=>showDiff('tri'), 50);
+}
+
+
+  if(!lessonData)return;
+  const d=lessonData;
+  const msg=`GENERATE_PPT::${JSON.stringify(d)}`;
+  sendPrompt(msg);
+}
+
+function resetAll(){
+  state={grade:null,topic:null,gems:new Set(["donow","lo","toknow","ido","wedo","youdo","affirmcheck","exit"]),talk:new Set(["tt","cc"]),extras:new Set(["coloring","song","craft"])};
+  lessonData=null;
+  document.getElementById('lessonOut').classList.remove('visible');
+  goStep(1);
+  document.getElementById('topicCard').style.display='none';
+  document.querySelectorAll('.grade-btn,.topic-btn').forEach(b=>b.classList.remove('sel'));
+}
+</script>
